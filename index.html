@@ -41,6 +41,7 @@
     .badge-period{background:#2a2138;color:#d8b4fe}
     .badge-small{background:#1f3a2a;color:#86efac}
     .badge-rec{background:#3b2a0f;color:#fbbf24}
+    .badge-ready{background:#132a3a;color:#7dd3fc}
     .code{font-size:12px;color:var(--muted)}
     h3{margin:4px 0 6px;font-size:17px}
     .cause{font-size:13px;color:var(--muted);margin:4px 0 10px}
@@ -53,6 +54,7 @@
     .btn{background:var(--orange);color:#111;border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px}
     .btn-secondary{background:var(--panel-2);color:var(--text);border:1px solid var(--border)}
     .btn-danger{background:var(--red-bg);color:#fca5a5;border:1px solid #7f1d1d}
+    .btn-small{padding:6px 10px;font-size:12px;min-height:0}
     .mode-params{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px 12px;font-size:12px;color:#cbd5e1;margin-top:8px}
     .checklist-item{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid #222630;font-size:13px}
     .checklist-item:last-child{border-bottom:none}
@@ -66,6 +68,7 @@
     details.quality-guide summary{cursor:pointer;font-weight:700;font-size:14px;color:#86efac}
     details.quality-guide .q-item{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:13px}
     details.quality-guide input[type="checkbox"]{width:16px;height:16px;margin-top:2px}
+    .ready-intro{background:#132a3a;border:1px solid #1f4a6b;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:13px;color:#7dd3fc}
     @media (max-width: 700px) {
       header{padding:10px 14px}
       header h1{font-size:18px}
@@ -103,24 +106,57 @@
 <body>
   <header>
     <h1>Сарак</h1>
-    <div class="sub">SENFENG SF3015H · Raycus 3–6 кВт · RayTools BM06K · F200 · Hanli 6000 BCS100 · CypCutE/FSCUT · поле 3050×1530 мм</div>
+    <div class="sub">SENFENG SF3015H · Raycus 6 кВт · RayTools BM06K · F200 · Hanli 6000 BCS100 · CypCutE/FSCUT · поле 3050×1530 мм</div>
   </header>
 
   <div class="tabs">
-    <button class="tab-btn active" data-tab="modes">Режимы резки</button>
+    <button class="tab-btn active" data-tab="ready">Готовые (6 кВт · BM06K · F200)</button>
+    <button class="tab-btn" data-tab="modes">Режимы резки</button>
     <button class="tab-btn" data-tab="errors">Ошибки и аварии</button>
     <button class="tab-btn" data-tab="maintenance">Техобслуживание (ТО)</button>
   </div>
 
   <main>
+    <!-- ГОТОВЫЕ РЕЖИМЫ -->
+    <section id="tab-ready" class="section active">
+      <div class="ready-intro">
+        Готовые режимы под ваш станок: <b>Raycus 6 кВт · RayTools BM06K · F200</b>.<br>
+        Кнопка <b>«Корректировать»</b> открывает редактируемую копию в форме. <b>«Создать для малой детали»</b> — копия с качественными настройками. <br>
+        <i>Значения — базовые, проверьте тестовым резом на своём листе.</i>
+      </div>
+
+      <div class="chips" id="readyMatChips">
+        <button class="chip active" data-mat="all">Все материалы</button>
+        <button class="chip" data-mat="carbon">Углеродистая сталь</button>
+        <button class="chip" data-mat="stainless">Нержавеющая сталь</button>
+        <button class="chip" data-mat="aluminum">Алюминий</button>
+      </div>
+      <div class="chips" id="readyGasChips">
+        <button class="chip active" data-gas="all">Все газы</button>
+        <button class="chip" data-gas="air">Воздух</button>
+        <button class="chip" data-gas="O2">Кислород</button>
+        <button class="chip" data-gas="N2">Азот</button>
+      </div>
+      <div class="chips" id="readyTypeChips">
+        <button class="chip active" data-type="all">Все типы</button>
+        <button class="chip" data-type="normal">Обычная</button>
+        <button class="chip" data-type="small">Малая деталь (качество)</button>
+      </div>
+      <div class="form-grid" style="margin-bottom:14px;">
+        <div><label>Толщина, мм</label><select id="readyThSel"><option value="all">Все толщины</option></select></div>
+      </div>
+      <div class="search"><input id="readySearch" placeholder="Поиск по готовым режимам..." /></div>
+      <div id="readyList"></div>
+    </section>
+
     <!-- РЕЖИМЫ -->
-    <section id="tab-modes" class="section active">
+    <section id="tab-modes" class="section">
       <div class="card">
         <h3 id="formTitle">Добавить режим резки</h3>
         <div class="form-grid">
           <div><label>Материал</label>
             <select id="fMaterial">
-              <option value="carbon">Углеродистая сталь (Carbon Steel)</option>
+              <option value="carbon">Углеродистая сталь (Carbon)</option>
               <option value="stainless">Нержавеющая сталь (Stainless)</option>
               <option value="aluminum">Алюминий (Aluminum)</option>
             </select>
@@ -135,10 +171,10 @@
           <div><label>Тип резки</label>
             <select id="fCutType">
               <option value="normal">Обычная резка (Normal)</option>
-              <option value="small">Малая деталь — качество (Small part / Quality)</option>
+              <option value="small">Малая деталь — качество (Small part)</option>
             </select>
           </div>
-          <div><label>Мощность источника, Вт (Power Source, W)</label>
+          <div><label>Мощность источника, Вт</label>
             <select id="fPowerW">
               <option value="3000">3000 Вт</option>
               <option value="3500">3500 Вт</option>
@@ -149,27 +185,26 @@
               <option value="6000" selected>6000 Вт — ваш станок</option>
             </select>
           </div>
-          <div><label>Толщина, мм (Thickness)</label><select id="fThickness"></select></div>
-          <div><label>Фокусная линза (Focus Lens)</label><input id="fLens" value="F200" readonly /></div>
-          <div><label>Скорость, мм/мин (Speed, mm/min)</label><input id="fSpeedMin" type="number" placeholder="например, 1950" /></div>
-          <div><label>Скорость макс, мм/мин (Speed Max)</label><input id="fSpeedMax" type="number" placeholder="например, 2200" /></div>
-          <div><label>Давление газа (Gas Pressure)</label><input id="fPressure" placeholder="например, 0.8 МПа" /></div>
-          <div><label>Сопло (Nozzle)</label><input id="fNozzle" placeholder="например, D1.2" /></div>
-          <div><label>Высота реза, мм (Cut Height, mm)</label><input id="fHeight" type="number" step="0.1" placeholder="например, 1.0" /></div>
+          <div><label>Толщина, мм</label><select id="fThickness"></select></div>
+          <div><label>Фокусная линза</label><input id="fLens" value="F200" readonly /></div>
+          <div><label>Скорость, мм/мин</label><input id="fSpeedMin" type="number" placeholder="например, 1950" /></div>
+          <div><label>Скорость макс, мм/мин</label><input id="fSpeedMax" type="number" placeholder="если одна скорость — то же значение" /></div>
+          <div><label>Давление газа</label><input id="fPressure" placeholder="например, 0.8 МПа" /></div>
+          <div><label>Сопло</label><input id="fNozzle" placeholder="например, 1.2E" /></div>
+          <div><label>Высота реза, мм</label><input id="fHeight" type="number" step="0.1" placeholder="например, 1.0" /></div>
         </div>
-
-        <h4 style="margin:10px 0 6px;font-size:14px;">Расширенные параметры (Extended parameters)</h4>
+        <h4 style="margin:10px 0 6px;font-size:14px;">Расширенные параметры</h4>
         <div class="form-grid">
-          <div><label>Пиковая мощность, Вт (Peak Power, W)</label><input id="fPeakPower" type="number" placeholder="до 6000 Вт" /></div>
-          <div><label>Фактическая мощность, Вт (Actual Power, W)</label><input id="fActualPower" type="number" placeholder="~5000 Вт" /></div>
-          <div><label>Работа цикла / скважность, % (Duty Cycle, %)</label><input id="fDutyCycle" type="number" step="0.1" placeholder="12–16% (воздух/N2); 0.8–0.9% (O2)" /></div>
-          <div><label>Частота импульса, Гц (Pulse Frequency, Hz)</label><input id="fFrequency" type="number" placeholder="100 Гц (50 Гц – 20 кГц)" /></div>
-          <div><label>Ширина луча, мм (Beam Width, mm)</label><input id="fBeamWidth" type="number" step="0.1" placeholder="0.5 мм" /></div>
-          <div><label>Смещение фокуса, мм (focusOffset, mm)</label><input id="fFocusOffset" type="number" step="0.1" placeholder="0…±2.5 мм" /></div>
-          <div><label>Задержка включения, мс (Laser On Delay, ms)</label><input id="fLaserOnDelay" type="number" placeholder="0–500 мс" /></div>
-          <div><label>Задержка выключения, мс (Laser Off Delay, ms)</label><input id="fLaserOffDelay" type="number" placeholder="0–500 мс" /></div>
+          <div><label>Пиковая мощность, Вт</label><input id="fPeakPower" type="number" placeholder="до 6000 Вт" /></div>
+          <div><label>Фактическая мощность, Вт</label><input id="fActualPower" type="number" placeholder="~5000 Вт" /></div>
+          <div><label>Скважность, %</label><input id="fDutyCycle" type="number" step="0.1" placeholder="12–16% / 0.8–0.9%" /></div>
+          <div><label>Частота, Гц</label><input id="fFrequency" type="number" placeholder="100 Гц" /></div>
+          <div><label>Ширина луча, мм</label><input id="fBeamWidth" type="number" step="0.1" placeholder="0.5 мм" /></div>
+          <div><label>Смещение фокуса, мм</label><input id="fFocusOffset" type="number" step="0.1" placeholder="0…±2.5 мм" /></div>
+          <div><label>Задержка включения, мс</label><input id="fLaserOnDelay" type="number" placeholder="0–500 мс" /></div>
+          <div><label>Задержка выключения, мс</label><input id="fLaserOffDelay" type="number" placeholder="0–500 мс" /></div>
         </div>
-        <div style="margin-bottom:10px;"><label>Заметка (Note)</label><input id="fNote" placeholder="Комментарий к режиму" /></div>
+        <div style="margin-bottom:10px;"><label>Заметка</label><input id="fNote" placeholder="Комментарий к режиму" /></div>
         <div class="row">
           <button class="btn" id="saveModeBtn">Сохранить режим</button>
           <button class="btn btn-secondary hidden" id="cancelEditBtn">Отмена</button>
@@ -177,38 +212,27 @@
       </div>
 
       <details class="quality-guide">
-        <summary>Памятка: точность малых деталей (Quality checklist)</summary>
+        <summary>Памятка: точность малых деталей</summary>
         <div id="qualityChecklist"></div>
       </details>
 
       <div class="chips" id="modeMatChips">
         <button class="chip active" data-mat="all">Все материалы</button>
-        <button class="chip" data-mat="carbon">Углеродистая сталь (Carbon)</button>
-        <button class="chip" data-mat="stainless">Нержавейка (Stainless)</button>
-        <button class="chip" data-mat="aluminum">Алюминий (Aluminum)</button>
+        <button class="chip" data-mat="carbon">Углеродистая</button>
+        <button class="chip" data-mat="stainless">Нержавейка</button>
+        <button class="chip" data-mat="aluminum">Алюминий</button>
       </div>
       <div class="chips" id="modeGasChips">
         <button class="chip active" data-gas="all">Все газы</button>
-        <button class="chip" data-gas="air">Воздух (Air)</button>
-        <button class="chip" data-gas="O2">Кислород (O2)</button>
-        <button class="chip" data-gas="N2">Азот (N2)</button>
+        <button class="chip" data-gas="air">Воздух</button>
+        <button class="chip" data-gas="O2">O2</button>
+        <button class="chip" data-gas="N2">N2</button>
       </div>
       <div class="chips" id="modeTypeChips">
         <button class="chip active" data-type="all">Все типы</button>
-        <button class="chip" data-type="normal">Обычная (Normal)</button>
-        <button class="chip" data-type="small">Малая деталь (Quality)</button>
+        <button class="chip" data-type="normal">Обычная</button>
+        <button class="chip" data-type="small">Малая деталь</button>
       </div>
-      <div class="chips" id="modePowerChips">
-        <button class="chip active" data-power="all">Все мощности</button>
-        <button class="chip" data-power="3000">3000 Вт</button>
-        <button class="chip" data-power="3500">3500 Вт</button>
-        <button class="chip" data-power="4000">4000 Вт</button>
-        <button class="chip" data-power="4500">4500 Вт</button>
-        <button class="chip" data-power="5000">5000 Вт</button>
-        <button class="chip" data-power="5500">5500 Вт</button>
-        <button class="chip" data-power="6000">6000 Вт (наш станок)</button>
-      </div>
-
       <div class="row" style="margin-bottom:12px; align-items:center;">
         <label style="margin:0; display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted);">
           Мощность для шаблонов:
@@ -222,10 +246,9 @@
             <option value="6000" selected>6000 Вт</option>
           </select>
         </label>
-        <button class="btn btn-secondary" id="loadBaseBtn">Загрузить базовые режимы</button>
+        <button class="btn btn-secondary" id="loadBaseBtn">Загрузить шаблоны (генератор)</button>
       </div>
-
-      <div class="search"><input id="modeSearch" placeholder="Поиск по режимам (материал, газ, толщина, мощность)..." /></div>
+      <div class="search"><input id="modeSearch" placeholder="Поиск по режимам..." /></div>
       <div id="modesList"></div>
     </section>
 
@@ -238,7 +261,7 @@
         <button class="chip" data-sys="CypCut">CypCut</button>
         <button class="chip" data-sys="RayTools">RayTools</button>
       </div>
-      <div class="search"><input id="errorSearch" placeholder="Поиск по коду или описанию ошибки..." /></div>
+      <div class="search"><input id="errorSearch" placeholder="Поиск по коду или описанию..." /></div>
       <div id="errorsList"></div>
     </section>
 
@@ -258,6 +281,7 @@
   </main>
 
   <script>
+    // ================== КОНСТАНТЫ ==================
     const THICKNESS = {
       air:[0.45,0.5,0.6,0.8,1,1.2,1.5,2,3,4,5,6,8],
       O2:[8,10,12,14,16,20,25],
@@ -276,6 +300,159 @@
 
     const clamp = (v,min,max) => Math.max(min, Math.min(max, v));
 
+    // ================== ГОТОВЫЕ РЕЖИМЫ (6 кВт · BM06K · F200) ==================
+    // Формат: [material, gas, thickness, speed (мм/мин), power (Вт), pressure, nozzle, focusOffset, height]
+    const READY_MODES_RAW = [
+      // ---------- Углеродистая сталь · Воздух ----------
+      ["carbon","air",0.45,45000,5000,"1.0 МПа","1.0S",0,"1.0"],
+      ["carbon","air",0.5,44000,5000,"1.0 МПа","1.0S",0,"1.0"],
+      ["carbon","air",0.6,42000,5500,"1.0 МПа","1.0S",0,"1.0"],
+      ["carbon","air",0.8,40000,6000,"1.1 МПа","1.2S",0,"1.0"],
+      ["carbon","air",1,37500,6000,"1.2 МПа","1.5S",0,"1.0"],
+      ["carbon","air",1.2,34000,6000,"1.2 МПа","1.5S",0,"1.0"],
+      ["carbon","air",1.5,30000,6000,"1.2 МПа","1.5S",0,"0.8"],
+      ["carbon","air",2,22500,6000,"1.2 МПа","2.0S",-1,"0.5"],
+      ["carbon","air",3,13000,6000,"1.4 МПа","2.0S",-1.5,"0.5"],
+      ["carbon","air",4,7500,6000,"1.4 МПа","2.0S",-2,"0.5"],
+      ["carbon","air",5,5500,6000,"1.6 МПа","3.0S",-2.5,"0.5"],
+      ["carbon","air",6,4750,6000,"1.6 МПа","3.5S",-3,"0.5"],
+      ["carbon","air",8,3150,6000,"1.6 МПа","3.5S",-3,"0.5"],
+      // ---------- Углеродистая сталь · Азот (те же значения, что для воздуха) ----------
+      ["carbon","N2",0.45,45000,5000,"1.0 МПа","1.0S",0,"1.0"],
+      ["carbon","N2",0.5,44000,5000,"1.0 МПа","1.0S",0,"1.0"],
+      ["carbon","N2",0.6,42000,5500,"1.0 МПа","1.0S",0,"1.0"],
+      ["carbon","N2",0.8,40000,6000,"1.1 МПа","1.2S",0,"1.0"],
+      ["carbon","N2",1,37500,6000,"1.2 МПа","1.5S",0,"1.0"],
+      ["carbon","N2",1.2,34000,6000,"1.2 МПа","1.5S",0,"1.0"],
+      ["carbon","N2",1.5,30000,6000,"1.2 МПа","1.5S",0,"0.8"],
+      ["carbon","N2",2,22500,6000,"1.2 МПа","2.0S",-1,"0.5"],
+      ["carbon","N2",3,13000,6000,"1.4 МПа","2.0S",-1.5,"0.5"],
+      ["carbon","N2",4,7500,6000,"1.4 МПа","2.0S",-2,"0.5"],
+      ["carbon","N2",5,5500,6000,"1.6 МПа","3.0S",-2.5,"0.5"],
+      ["carbon","N2",6,4750,6000,"1.6 МПа","3.5S",-3,"0.5"],
+      ["carbon","N2",8,3150,6000,"1.6 МПа","3.5S",-3,"0.5"],
+      // ---------- Углеродистая сталь · Кислород (O2) ----------
+      ["carbon","O2",8,2300,4200,"0.6 МПа","1.2E",6,"0.8"],
+      ["carbon","O2",10,1950,5500,"0.6 МПа","1.2E",7.5,"0.8"],
+      ["carbon","O2",12,1250,6000,"0.6 МПа","1.2E",8,"0.8"],
+      ["carbon","O2",14,1550,6000,"0.6 МПа","1.4E",9,"0.9"],
+      ["carbon","O2",16,780,6000,"0.6 МПа","1.4E",10,"1.0"],
+      ["carbon","O2",20,680,6000,"0.6 МПа","1.4E",10,"0.9"],
+      ["carbon","O2",22,600,6000,"0.6 МПа","1.5E",10,"0.8"],
+      ["carbon","O2",25,500,6000,"0.5 МПа","1.5E",10,"0.8"],
+      // ---------- Нержавеющая сталь · Воздух ----------
+      ["stainless","air",0.45,60000,4000,"0.8 МПа","1.0S",0,"0.8"],
+      ["stainless","air",0.5,58000,4000,"0.8 МПа","1.0S",0,"0.8"],
+      ["stainless","air",0.6,56000,4500,"0.9 МПа","1.2S",0,"0.8"],
+      ["stainless","air",0.8,55000,5000,"1.0 МПа","1.2S",0,"0.7"],
+      ["stainless","air",1,52500,6000,"1.1 МПа","1.5S",0,"0.7"],
+      ["stainless","air",1.2,48000,5500,"1.0 МПа","1.5S",0,"0.7"],
+      ["stainless","air",1.5,42000,6000,"1.1 МПа","1.5S",0,"0.7"],
+      ["stainless","air",2,27500,6000,"1.2 МПа","2.0S",-0.5,"0.5"],
+      ["stainless","air",3,17500,6000,"1.3 МПа","2.0S",-1,"0.5"],
+      ["stainless","air",4,12000,6000,"1.4 МПа","2.5S",-1.5,"0.5"],
+      ["stainless","air",5,10000,6000,"1.4 МПа","3.0S",-2,"0.5"],
+      ["stainless","air",6,7000,6000,"1.5 МПа","3.0S",-2.5,"0.5"],
+      ["stainless","air",8,3750,6000,"1.55 МПа","3.5S",-3.5,"0.5"],
+      // ---------- Нержавеющая сталь · Азот (N2) ----------
+      ["stainless","N2",0.45,60000,4000,"0.8 МПа","1.0S",0,"0.8"],
+      ["stainless","N2",0.5,58000,4000,"0.8 МПа","1.0S",0,"0.8"],
+      ["stainless","N2",0.6,56000,4500,"0.9 МПа","1.2S",0,"0.8"],
+      ["stainless","N2",0.8,55000,5000,"1.0 МПа","1.2S",0,"0.7"],
+      ["stainless","N2",1,52500,6000,"1.1 МПа","1.5S",0,"0.7"],
+      ["stainless","N2",1.2,48000,5500,"1.0 МПа","1.5S",0,"0.7"],
+      ["stainless","N2",1.5,42000,6000,"1.1 МПа","1.5S",0,"0.7"],
+      ["stainless","N2",2,27500,6000,"1.2 МПа","2.0S",-0.5,"0.5"],
+      ["stainless","N2",3,17500,6000,"1.3 МПа","2.0S",-1,"0.5"],
+      ["stainless","N2",4,12000,6000,"1.4 МПа","2.5S",-1.5,"0.5"],
+      ["stainless","N2",5,10000,6000,"1.4 МПа","3.0S",-2,"0.5"],
+      ["stainless","N2",6,7000,6000,"1.5 МПа","3.0S",-2.5,"0.5"],
+      ["stainless","N2",8,3750,6000,"1.55 МПа","3.5S",-3.5,"0.5"],
+      ["stainless","N2",10,2000,6000,"1.55 МПа","4.0S",-6,"0.5"],
+      ["stainless","N2",12,1500,6000,"1.6 МПа","4.5S",-7.5,"0.5"],
+      ["stainless","N2",14,900,6000,"1.6 МПа","5.0S",-9,"0.5"],
+      ["stainless","N2",16,650,6000,"1.8 МПа","5.0S",-10.5,"0.3"],
+      ["stainless","N2",20,500,6000,"1.8 МПа","5.5S",-12,"0.3"],
+      ["stainless","N2",25,350,6000,"1.8 МПа","6.0S",-14,"0.3"],
+      // ---------- Алюминий · Воздух ----------
+      ["aluminum","air",0.45,65000,4000,"0.8 МПа","1.5S",0,"0.6"],
+      ["aluminum","air",0.5,63000,4000,"0.8 МПа","1.5S",0,"0.6"],
+      ["aluminum","air",0.6,61000,4500,"0.9 МПа","1.5S",0,"0.6"],
+      ["aluminum","air",0.8,60000,5000,"0.9 МПа","2.0S",0,"0.6"],
+      ["aluminum","air",1,57500,6000,"1.0 МПа","2.0S",0,"0.6"],
+      ["aluminum","air",1.2,55000,5500,"1.0 МПа","2.0S",0,"0.6"],
+      ["aluminum","air",1.5,50000,6000,"1.0 МПа","2.0S",0,"0.6"],
+      ["aluminum","air",2,26500,6000,"1.0 МПа","2.0S",-0.5,"0.5"],
+      ["aluminum","air",3,15000,6000,"1.4 МПа","3.0S",-1,"0.5"],
+      ["aluminum","air",4,11000,6000,"1.4 МПа","3.0S",-1.5,"0.5"],
+      ["aluminum","air",5,7000,6000,"1.5 МПа","3.0S",-2,"0.5"],
+      ["aluminum","air",6,3750,6000,"1.6 МПа","4.0S",-2.5,"0.5"],
+      ["aluminum","air",8,2750,6000,"1.6 МПа","4.0S",-2.5,"0.5"],
+      // ---------- Алюминий · Азот (N2) ----------
+      ["aluminum","N2",0.45,65000,4000,"0.8 МПа","1.5S",0,"0.6"],
+      ["aluminum","N2",0.5,63000,4000,"0.8 МПа","1.5S",0,"0.6"],
+      ["aluminum","N2",0.6,61000,4500,"0.9 МПа","1.5S",0,"0.6"],
+      ["aluminum","N2",0.8,60000,5000,"0.9 МПа","2.0S",0,"0.6"],
+      ["aluminum","N2",1,57500,6000,"1.0 МПа","2.0S",0,"0.6"],
+      ["aluminum","N2",1.2,55000,5500,"1.0 МПа","2.0S",0,"0.6"],
+      ["aluminum","N2",1.5,50000,6000,"1.0 МПа","2.0S",0,"0.6"],
+      ["aluminum","N2",2,26500,6000,"1.0 МПа","2.0S",-0.5,"0.5"],
+      ["aluminum","N2",3,15000,6000,"1.4 МПа","3.0S",-1,"0.5"],
+      ["aluminum","N2",4,11000,6000,"1.4 МПа","3.0S",-1.5,"0.5"],
+      ["aluminum","N2",5,7000,6000,"1.5 МПа","3.0S",-2,"0.5"],
+      ["aluminum","N2",6,3750,6000,"1.6 МПа","4.0S",-2.5,"0.5"],
+      ["aluminum","N2",8,2750,6000,"1.6 МПа","4.0S",-2.5,"0.5"],
+      ["aluminum","N2",10,1500,6000,"1.6 МПа","4.5S",-3,"0.5"],
+      ["aluminum","N2",12,1000,6000,"1.6 МПа","5.0S",-4,"0.5"],
+      ["aluminum","N2",14,700,6000,"1.6 МПа","5.0S",-5,"0.5"],
+      ["aluminum","N2",16,500,6000,"1.8 МПа","5.5S",-6,"0.4"],
+      ["aluminum","N2",20,350,6000,"1.8 МПа","6.0S",-8,"0.3"],
+      ["aluminum","N2",25,250,6000,"1.8 МПа","6.0S",-10,"0.3"]
+    ];
+
+    // Развёртка READY_MODES_RAW в объекты
+    function expandReady() {
+      return READY_MODES_RAW.map((r, i) => {
+        const [material, gas, thickness, speed, power, pressure, nozzle, focusOffset, height] = r;
+        const dutyCycle = gas === "O2" ? "0.85" : "15";
+        return {
+          id: "ready-" + i,
+          material, gas, thickness, lens: "F200", cutType: "normal",
+          powerW: OUR_POWER,
+          speedMin: String(speed), speedMax: String(speed),
+          pressure, nozzle, height,
+          peakPower: String(power),
+          actualPower: String(Math.round(power * 0.85)),
+          dutyCycle, frequency: "100", beamWidth: "0.5",
+          focusOffset: String(focusOffset),
+          laserOnDelay: "100", laserOffDelay: "100",
+          note: "Готовый режим (6 кВт · BM06K · F200) — проверьте тестовым резом",
+          isReady: true, isBase: false
+        };
+      });
+    }
+
+    // Создание «малой детали» из готового
+    function makeSmallFromReady(m) {
+      const power = Math.round(Number(m.peakPower) * 0.78);
+      const speed = Math.max(150, Math.round(Number(m.speedMin) * 0.6));
+      const focus = (m.thickness <= 1) ? -0.5 : 0;
+      return {
+        ...m,
+        id: "small-" + Date.now(),
+        cutType: "small",
+        speedMin: String(speed), speedMax: String(speed),
+        peakPower: String(power),
+        actualPower: String(Math.round(power * 0.85)),
+        dutyCycle: "12",
+        focusOffset: String(focus),
+        laserOnDelay: "50", laserOffDelay: "50",
+        note: "Создано из готового — малая деталь (качество), проверьте тестовым резом",
+        isReady: false, isBase: false
+      };
+    }
+
+    // ================== ГЕНЕРАТОР (старая логика для 3–6 кВт) ==================
     const TECH_DATA = {
       carbon: {
         O2: {
@@ -283,12 +460,8 @@
           4000: {3:[4,4.5],4:[3,3.5],5:[2.5,3],6:[2.5,2.8],8:[2,2.3],10:[1.8,2],12:[1,1.2],14:[0.9,1],16:[0.7,0.9],18:[0.6,0.7],20:[0.55,0.65],22:[0.5,0.6],25:[0.5,0.5]},
           6000: {1:[8,12],2:[6,7.5],3:[4,5],4:[3.5,4.5],5:[3,3.8],6:[2.6,3.2],8:[2,2.6],10:[1.8,2.1],12:[1,1.5],14:[1.4,1.7],16:[0.7,0.85],20:[0.6,0.75],22:[0.55,0.65],25:[0.4,0.6]}
         },
-        N2: {
-          6000: {1:[30,45],2:[20,25],3:[12,14],4:[7,8],5:[5,6],6:[4.5,5],8:[2.5,3.8]}
-        },
-        air: {
-          6000: {1:[30,45],2:[20,25],3:[12,14],4:[7,8],5:[5,6],6:[4.5,5],8:[2.5,3.8]}
-        }
+        N2: {6000:{1:[30,45],2:[20,25],3:[12,14],4:[7,8],5:[5,6],6:[4.5,5],8:[2.5,3.8]}},
+        air: {6000:{1:[30,45],2:[20,25],3:[12,14],4:[7,8],5:[5,6],6:[4.5,5],8:[2.5,3.8]}}
       },
       stainless: {
         N2: {
@@ -312,7 +485,6 @@
       }
     };
 
-    // Возвращает [min, max] в м/мин
     function getTechSpeed(material, gas, thickness, powerW) {
       const matData = TECH_DATA[material];
       if (!matData) return null;
@@ -340,13 +512,6 @@
         }
       }
       return null;
-    }
-
-    // Средняя скорость из диапазона, в мм/мин (м/мин × 1000)
-    function getTechAvgMmMin(material, gas, thickness, powerW) {
-      const t = getTechSpeed(material, gas, thickness, powerW);
-      if (!t) return null;
-      return Math.round(((t[0]+t[1])/2) * 1000);
     }
 
     function makePreset(material, gas, thickness, id, cutType, powerW) {
@@ -384,33 +549,20 @@
         focusOffset = thickness <= 1 ? "-0.5" : thickness <= 3 ? "0" : "1.0";
         dutyCycle = "15";
       }
-      // Средняя скорость из таблиц (мм/мин) вместо диапазона
-      const techAvg = getTechAvgMmMin(material, gas, thickness, powerW);
-      if (techAvg) { speedMin = techAvg; speedMax = techAvg; }
+      const tech = getTechSpeed(material, gas, thickness, powerW);
+      if (tech) { speedMin = Math.round(tech[0]*1000); speedMax = Math.round(tech[1]*1000); }
       if (powerW && power > powerW) power = powerW;
-
+      let note = "Шаблон (генератор) — проверьте на станке";
       let laserOnDelay = "100", laserOffDelay = "100";
       if (cutType === "small") {
         power = Math.round(power * 0.78);
-        const sp = speedMin || speedMax;
-        const reduced = Math.max(150, Math.round(sp * 0.6));
-        speedMin = reduced; speedMax = reduced;
+        speedMin = Math.max(150, Math.round(speedMin * 0.55));
+        speedMax = Math.max(150, Math.round(speedMax * 0.65));
         focusOffset = thickness <= 1 ? "-0.5" : "0";
         laserOnDelay = "50"; laserOffDelay = "50";
         dutyCycle = gas === "O2" ? "0.8" : "12";
+        note = "Шаблон (генератор): малая деталь (качество) — проверьте на станке";
       }
-
-      let note;
-      if (cutType === "small") {
-        note = powerW === OUR_POWER
-          ? "Рекомендовано: малая деталь (качество), 6 кВт · BM06K · F200 — проверьте тестовым резом"
-          : "Шаблон для малых деталей (качество) — проверьте на станке";
-      } else {
-        note = powerW === OUR_POWER
-          ? "Рекомендовано для вашего станка (6 кВт · BM06K · F200). Средние значения — проверьте тестовым резом"
-          : "Базовый шаблон — проверьте на станке";
-      }
-
       return {
         id: "base-" + material + "-" + gas + "-" + thickness + "-" + cutType + "-" + powerW + "-" + id,
         material, gas, thickness, lens: "F200", cutType: cutType || "normal",
@@ -422,7 +574,7 @@
         dutyCycle, frequency: "100", beamWidth: "0.5",
         focusOffset,
         laserOnDelay, laserOffDelay,
-        note, createdAt: id, isBase: true
+        note, createdAt: id, isBase: true, isReady: false
       };
     }
 
@@ -440,501 +592,18 @@
       return out;
     }
 
+    // ================== ОШИБКИ ==================
     const errorsDB = [
-      {system:"Raycus",code:"Laser emission is not disabled",severity:"Предупреждение (Warning)",title:"Эмиссия не запрещена при запуске (Emission not disabled)",cause:"При старте резки эмиссия не была снята с запрета (интерлок / кнопка LASER / ключ).",steps:["Нажать кнопку LASER на передней панели источника.","Проверить положение ключа/переключателя эмиссии.","Убедиться, что дверцы и защита закрыты.","Перезапустить цикл резки с ЧПУ (CypCut)."],example:"Нажали LASER на панели Raycus, повернули ключ, перезапустили цикл — резка пошла."},
-      {system:"Raycus",code:"LaserWaterflow Alarm",severity:"Критично (Critical)",title:"Авария по расходу воды (Waterflow Alarm)",cause:"Расход воды ниже нормы: забит фильтр, воздушная пробка, неисправен датчик потока.",steps:["Остановить резку.","Проверить чиллер Hanli 6000 BCS100: уровень, насос, расход.","Промыть или заменить фильтр.","Удалить воздушную пробку из контура.","Проверить разъёмы и датчик потока."],example:"Слили воздух, промыли фильтр, долили воду — расход восстановился."},
-      {system:"Raycus",code:"Temperature Alarm",severity:"Критично (Critical)",title:"Авария по температуре (Temperature Alarm)",cause:"Температура лазера/чиллера выше нормы: датчик, контур охлаждения, забит радиатор.",steps:["Остановить резку, дать остыть.","Проверить питание +5 В на PIN17 DB25.","Проверить подключение чиллера и контур.","Очистить конденсатор/радиатор.","Перезапустить чиллер."],example:"Продули радиатор, промыли конденсатор, проверили +5 В — авария ушла."},
-      {system:"Raycus",code:"Power failure / Module alarm",severity:"Критично (Critical)",title:"Сбой питания / авария модуля (Power failure / Module alarm)",cause:"Провал питания, защита модуля, плохой контакт силовых цепей.",steps:["Отключить эмиссию и остановить резку.","Проверить силовые разъёмы и автоматы.","Проверить напряжение сети/стабилизатор.","Остыть 5–10 мин, перезапустить.","При повторении — сервис Raycus."],example:"Проверили автоматы и стабилизатор, перезапустили источник — ошибка ушла."},
-      {system:"Raycus",code:"High reflection alarm",severity:"Предупреждение (Warning)",title:"Высокий обратный отражённый луч (High reflection)",cause:"Сильно отражающий материал, загрязнённая оптика, неверный фокус/газ.",steps:["Остановить резку, проверить стекло/линзу.","Проверить материал/газ/толщину.","Проверить фокус (F200, focusOffset) и высоту сопла.","Снизить мощность или изменить режим.","Перезапустить резку."],example:"Протёрли стекло, скорректировали фокус +1 мм, снизили мощность — резка пошла."},
-      {system:"Hanli",code:"Flow alarm / Water flow error",severity:"Критично (Critical)",title:"Авария расхода воды чиллера (Flow alarm)",cause:"Насос не создаёт поток: воздух, забитый фильтр, закрытый кран, датчик.",steps:["Остановить резку.","Проверить краны и контур.","Промыть фильтр, удалить пробку.","Проверить насос и датчик потока.","Перезапустить чиллер."],example:"Прокачали контур, открыли кран — поток восстановился."},
-      {system:"Hanli",code:"Over temperature",severity:"Критично (Critical)",title:"Перегрев воды чиллера (Over temperature)",cause:"Забит радиатор/конденсатор, вентилятор, высокая температура помещения.",steps:["Остановить резку, не выключая чиллер.","Очистить вентилятор и радиатор.","Проверить уставку температуры.","Проверить приток воздуха.","После остывания перезапустить."],example:"Почистили радиатор, включили обдув — температура вернулась к норме."},
-      {system:"Hanli",code:"Low water level",severity:"Предупреждение (Warning)",title:"Низкий уровень воды (Low water level)",cause:"Утечка, испарение или недостаточный объём воды.",steps:["Проверить уровень по метке.","Долить дистиллированную воду.","Осмотреть контур на утечки.","Перезапустить чиллер."],example:"Долили дистиллированную воду, проверили соединения — предупреждение снялось."},
-      {system:"Hanli",code:"Phase loss / Phase sequence fault",severity:"Критично (Critical)",title:"Обрыв / неправильная фазировка (Phase loss / Sequence)",cause:"Нет одной из фаз, перепутана последовательность, плохой контакт.",steps:["Отключить питание чиллера.","Проверить автоматы и клеммы.","Проверить фазы и чередование.","Включить и проверить запуск."],example:"Перепутаны A/C — поменяли два провода на клеммах, ошибка ушла."},
-      {system:"Hanli",code:"Compressor overload / High pressure",severity:"Критично (Critical)",title:"Перегрузка компрессора / высокое давление (Compressor overload)",cause:"Засорён конденсатор, вентилятор, перегрузка по току, реле давления.",steps:["Остановить чиллер.","Очистить конденсатор/радиатор.","Проверить вентилятор и реле давления.","Проверить ток компрессора.","Перезапустить; при повторении — сервис."],example:"Очистили конденсатор от пыли, проверили вентилятор — работал стабильно."},
-      {system:"RayTools",code:"Protective window / Lens temperature alarm",severity:"Предупреждение (Warning)",title:"Загрязнение/перегрев защитного стекла или линзы (Protective window)",cause:"Защитное стекло загрязнено/перегрето, загрязнена линза F200, нарушена продувка.",steps:["Остановить резку.","Осмотреть и заменить/протереть защитное стекло.","Проверить линзу F200.","Проверить продувку/газ в головку.","Установить стекло, центровка, тестовый рез."],example:"Заменили защитное стекло, продули головку — температура в норме."},
-      {system:"RayTools",code:"Gas pressure low / Assist gas alarm",severity:"Предупреждение (Warning)",title:"Низкое давление технологического газа (Gas pressure low)",cause:"Недостаточное давление в линии, закрыт кран, утечка, неверно задано давление.",steps:["Проверить баллон/компрессор и редуктор.","Проверить краны и утечки.","Проверить давление в CypCut.","Проверить сопло и канал газа.","Повторить резку."],example:"Был прикрыт кран на редукторе — открыли, выставили 0.8 МПа, резка восстановилась."},
-      {system:"RayTools",code:"Focus limit / Auto-focus error",severity:"Критично (Critical)",title:"Ошибка автофокуса / выход за предел (Focus limit)",cause:"Привод фокуса упёрся в предел, заклинил, потерял калибровку.",steps:["Остановить резку.","Проверить ход механизма фокуса.","Выполнить калибровку/сброс фокуса BM06K.","Проверить focusOffset (≈0…±2.5 мм).","Повторить тест фокусировки."],example:"Выполнили калибровку автофокуса и вернули offset к 0 — ошибка снялась."},
-      {system:"RayTools",code:"Sensor error / Capacitive sensor fault",severity:"Критично (Critical)",title:"Неисправность датчика высоты (Capacitive sensor fault)",cause:"Загрязнение/повреждение сопла или датчика, обрыв кабеля, неверная калибровка.",steps:["Остановить резку.","Очистить сопло и датчик.","Проверить кабель и разъём.","Калибровка высоты/капсулы в CypCut.","Проверить показания на тестовом листе."],example:"Очистили сопло от шлака, проверили разъём — показания стабилизировались."},
-      {system:"CypCut",code:"Servo alarm / Axis drive fault",severity:"Критично (Critical)",title:"Авария сервопривода оси X/Y (Servo alarm)",cause:"Перегрузка оси, препятствие, сбой драйвера, обрыв энкодера, ошибка питания.",steps:["Нажать аварийный стоп.","Проверить механику оси.","Проверить разъёмы драйвера и энкодера.","Перезапустить ЧПУ и драйвер.","Возврат в ноль и тестовое перемещение."],example:"Освободили зону, перезапустили драйвер, вернули в ноль — ошибка ушла."},
-      {system:"CypCut",code:"Hard limit triggered",severity:"Критично (Critical)",title:"Сработал аварийный концевой датчик (Hard limit)",cause:"Ось вышла за предел, неверная калибровка, неисправен концевик.",steps:["Остановить станок.","Вручную вывести ось из зоны концевика.","Проверить концевой датчик и разъём.","Возврат в ноль/калибровка.","Проверить рабочие пределы в CypCut."],example:"Вывели вручную, сбросили ошибку, вернули в ноль — работа продолжилась."},
-      {system:"CypCut",code:"Follow error / Height control error",severity:"Предупреждение (Warning)",title:"Ошибка слежения за высотой (Follow error)",cause:"Нестабильные показания датчика, загрязнение сопла, неверная калибровка, неровный лист.",steps:["Остановить резку.","Очистить сопло и датчик.","Проверить калибровку высоты.","Проверить ровность листа.","Повторить подвод и тестовый рез."],example:"Зачистили лист и сопло, перекалибровали — слежение стало стабильным."},
-      {system:"CypCut",code:"Emergency stop",severity:"Критично (Critical)",title:"Нажат аварийный стоп (Emergency stop)",cause:"Кнопка аварийного останова нажата или цепь безопасности разомкнута.",steps:["Понять причину нажатия.","Отпустить кнопку аварийного стопа.","Сбросить ошибку в CypCut и перезапустить систему.","Возврат в ноль и проверка осей.","Продолжить работу."],example:"Устранили причину, сбросили кнопку, перезапустили ЧПУ — станок вернулся в работу."},
-      {system:"CypCut",code:"Communication error / EtherCAT fault",severity:"Критично (Critical)",title:"Потеря связи с контроллером/источником (Communication error)",cause:"Обрыв кабеля Ethernet/EtherCAT, плохой контакт, сбой питания контроллера, помехи.",steps:["Остановить станок.","Проверить кабели связи ЧПУ ↔ источник ↔ драйверы.","Проверить разъёмы и индикацию.","Перезапустить ЧПУ и источник.","Проверить связь тестовым запуском."],example:"Переподключили Ethernet-разъём, перезапустили ЧПУ — связь восстановилась."}
-    ];
-
-    const maintenanceDB = [
-      {system:"Raycus",model:"Raycus 3–6 кВт",periodicity:"Ежедневно (Daily)",title:"Контроль охлаждения и эмиссии (Cooling & Emission)",instructions:["Проверить температуру и расход воды на чиллере Hanli 6000 BCS100.","Убедиться, что ключ эмиссии и кнопка LASER в рабочем положении.","Осмотреть силовые кабели и разъёмы источника."],checklist:[{id:"rc-d-1",text:"Температура воды в норме"},{id:"rc-d-2",text:"Расход воды в норме, нет аварий"},{id:"rc-d-3",text:"Ключ/кнопка эмиссии исправны"},{id:"rc-d-4",text:"Кабели и разъёмы без повреждений"}]},
-      {system:"Raycus",model:"Raycus 3–6 кВт",periodicity:"Ежемесячно (Monthly)",title:"Очистка пылевых фильтров и осмотр контура (Filters & Loop)",instructions:["Обесточить источник.","Снять и продуть пылевые фильтры шкафа.","Проверить контур охлаждения на подтёки.","Проверить заземление корпуса."],checklist:[{id:"rc-m-1",text:"Пылевые фильтры очищены"},{id:"rc-m-2",text:"Подтёков/утечек нет"},{id:"rc-m-3",text:"Заземление проверено"}]},
-      {system:"Raycus",model:"Raycus 3–6 кВт",periodicity:"По наработке (By hours)",intervalHours:1000,title:"Замена воды / ревизия охлаждения — 1000 ч (Water change)",instructions:["Слить старую воду из контура чиллера.","Промыть контур дистиллированной водой.","Залить свежую дистиллированную воду.","Проверить насос и датчики потока."],checklist:[{id:"rc-1000-1",text:"Вода слита и контур промыт"},{id:"rc-1000-2",text:"Залита свежая вода"},{id:"rc-1000-3",text:"Насос и датчики проверены"}]},
-      {system:"RayTools",model:"BM06K (F200)",periodicity:"Ежедневно (Daily)",title:"Осмотр защитного стекла и сопла (Window & Nozzle)",instructions:["Проверить защитное стекло на загрязнение/повреждения.","Осмотреть сопло: отсутствие шлака и деформаций.","Проверить давление технологического газа.","Убедиться в стабильности датчика высоты."],checklist:[{id:"rt-d-1",text:"Защитное стекло чистое/целое"},{id:"rt-d-2",text:"Сопло чистое, без деформаций"},{id:"rt-d-3",text:"Давление газа в норме"},{id:"rt-d-4",text:"Датчик высоты работает стабильно"}]},
-      {system:"RayTools",model:"BM06K (F200)",periodicity:"Еженедельно (Weekly)",title:"Проверка линзы F200 и продувки (Lens F200 & Purge)",instructions:["Аккуратно извлечь и осмотреть линзу F200.","Продуть канал подачи газа и полость головки.","Проверить автофокус: ход и калибровка.","Проверить герметичность соединений."],checklist:[{id:"rt-w-1",text:"Линза F200 осмотрена, чистая"},{id:"rt-w-2",text:"Канал продувки чистый"},{id:"rt-w-3",text:"Автофокус калиброван"},{id:"rt-w-4",text:"Соединения герметичны"}]},
-      {system:"Hanli",model:"6000 BCS100",periodicity:"Ежедневно (Daily)",title:"Контроль уровня и температуры воды (Water Level & Temp)",instructions:["Проверить уровень воды по метке.","Проверить уставку и фактическую температуру.","Убедиться в отсутствии аварий по потоку/температуре."],checklist:[{id:"hl-d-1",text:"Уровень воды в норме"},{id:"hl-d-2",text:"Температура соответствует уставке"},{id:"hl-d-3",text:"Аварий нет"}]},
-      {system:"Hanli",model:"6000 BCS100",periodicity:"Ежемесячно (Monthly)",title:"Очистка фильтра и радиатора (Filter & Radiator)",instructions:["Остановить чиллер.","Промыть сетчатый фильтр на входе.","Очистить конденсатор/радиатор от пыли.","Проверить работу вентилятора."],checklist:[{id:"hl-m-1",text:"Сетчатый фильтр промыт"},{id:"hl-m-2",text:"Радиатор/конденсатор очищен"},{id:"hl-m-3",text:"Вентилятор исправен"}]},
-      {system:"Hanli",model:"6000 BCS100",periodicity:"По наработке (By hours)",intervalHours:2000,title:"Ревизия контура и замена теплоносителя — 2000 ч (Coolant)",instructions:["Слить теплоноситель.","Промыть контур.","Залить свежий теплоноситель.","Проверить насос, датчики, отсутствие пробок."],checklist:[{id:"hl-2000-1",text:"Теплоноситель заменён"},{id:"hl-2000-2",text:"Насос и датчики проверены"},{id:"hl-2000-3",text:"Воздушных пробок нет"}]},
-      {system:"SF3015H",model:"SENFENG SF3015H",periodicity:"Ежедневно (Daily)",title:"Уборка рабочей зоны и осмотр механики (Workspace)",instructions:["Очистить стол и ламели от шлака.","Осмотреть направляющие и рейки.","Проверить работу вытяжки/дымоудаления."],checklist:[{id:"sf-d-1",text:"Стол и ламели очищены"},{id:"sf-d-2",text:"Направляющие/рейки чистые"},{id:"sf-d-3",text:"Вытяжка работает"}]},
-      {system:"SF3015H",model:"SENFENG SF3015H",periodicity:"Еженедельно (Weekly)",title:"Смазка и проверка газовых линий (Lubrication & Gas)",instructions:["Проверить уровень смазки в системе автосмазки.","Проверить подачу смазки на направляющие и рейку.","Осмотреть газовые шланги и фитинги на утечки.","Проверить работу концевых датчиков осей."],checklist:[{id:"sf-w-1",text:"Автосмазка работает"},{id:"sf-w-2",text:"Газовые линии герметичны"},{id:"sf-w-3",text:"Концевики исправны"}]},
-      {system:"CypCut",model:"CypCutE / FSCUT",periodicity:"Еженедельно (Weekly)",title:"Резервная копия и проверка датчиков (Backup & Sensors)",instructions:["Сделать резервную копию таблиц реза.","Проверить концевые датчики и сервоприводы.","Очистить фильтры шкафа ЧПУ и вентиляторы.","Проверить заземление шкафа."],checklist:[{id:"cc-w-1",text:"Резервная копия сделана"},{id:"cc-w-2",text:"Датчики/сервоприводы проверены"},{id:"cc-w-3",text:"Фильтры шкафа очищены"},{id:"cc-w-4",text:"Заземление в норме"}]}
-    ];
-
-    const QUALITY_POINTS = [
-      { id:"q-1", text:"Включена компенсация ширины реза (Kerf compensation) в CypCut" },
-      { id:"q-2", text:"Проверена точность аппроксимации/компенсации (радиусы не «полигонит»)" },
-      { id:"q-3", text:"Настроены микросоединения (Micro joints) под толщину: 0.3–0.5 мм для 1–3 мм" },
-      { id:"q-4", text:"Уменьшены задержки включения/выключения лазера (50–100 мс)" },
-      { id:"q-5", text:"Сделан тестовый рез малого контура (например, отверстие Ø3–5 мм)" }
-    ];
-
-    const LS_MODES="sarak_modes_v5",LS_MAINT="sarak_maint_v5",LS_QUALITY="sarak_quality_v2";
-    const loadJSON=(k,fb)=>{try{return JSON.parse(localStorage.getItem(k))??fb}catch{return fb}};
-    const saveJSON=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
-    const nowStr=()=>{const d=new Date();return d.toLocaleDateString("ru-RU")+" "+d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})};
-    const escapeHtml=s=>String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-
-    function normalizeMode(m){
-      const out={...m};
-      if(out.material==="MS")out.material="carbon";
-      if(out.material==="SS")out.material="stainless";
-      out.lens="F200";
-      if(!["air","O2","N2"].includes(out.gas))out.gas="air";
-      out.thickness=Number(out.thickness)||1;
-      if(!["normal","small"].includes(out.cutType))out.cutType="normal";
-      out.powerW=Number(out.powerW)||6000;
-      // Базовые шаблоны пересоздаём с новыми средними скоростями и пометками
-      if(out.isBase){
-        try{
-          const fresh=makePreset(out.material,out.gas,out.thickness,out.createdAt||Date.now(),out.cutType,out.powerW);
-          fresh.id=out.id;
-          fresh.createdAt=out.createdAt||fresh.createdAt;
-          return fresh;
-        }catch(e){}
-      }
-      // Пользовательские: исправляем возможную путаницу м/мин → мм/мин
-      const fixSpeed=v=>{const n=Number(v);if(!isFinite(n)||n<=0)return v;return n<100?Math.round(n*1000):n;};
-      out.speedMin=fixSpeed(out.speedMin);
-      out.speedMax=fixSpeed(out.speedMax);
-      return out;
-    }
-
-    let modes=loadJSON(LS_MODES,[]).map(normalizeMode);
-    if(!modes.length){ modes=generateBaseModes(OUR_POWER); saveJSON(LS_MODES,modes); }
-    let maintState=loadJSON(LS_MAINT,{checks:{},comments:{},history:[]});
-    let qualityState=loadJSON(LS_QUALITY,{});
-
-    function autoResetMaint(){
-      const today=new Date().toLocaleDateString("ru-RU");
-      let changed=false;
-      maintenanceDB.forEach(item=>{
-        if(!item.periodicity.startsWith("Ежедневно")&&!item.periodicity.startsWith("Еженедельно"))return;
-        const itemKey=`${item.system}|${item.model}|${item.title}`;
-        const checks=maintState.checks[itemKey];
-        if(!checks)return;
-        const dates=Object.values(checks).map(v=>(v.date||"").split(" ")[0]);
-        if(item.periodicity.startsWith("Ежедневно")&&dates.some(d=>d!==today)){
-          maintState.history.push({itemKey,action:"auto-reset-daily",date:nowStr()});
-          delete maintState.checks[itemKey];changed=true;
-        }
-        if(item.periodicity.startsWith("Еженедельно")){
-          const now=new Date(),oneWeek=7*24*60*60*1000;
-          const old=dates.some(d=>{
-            const p=d.split(".").map(Number);
-            const dt=new Date(p[2],p[1]-1,p[0]);
-            return (now-dt)>oneWeek;
-          });
-          if(old){
-            maintState.history.push({itemKey,action:"auto-reset-weekly",date:nowStr()});
-            delete maintState.checks[itemKey];changed=true;
-          }
-        }
-      });
-      if(changed)saveJSON(LS_MAINT,maintState);
-    }
-    autoResetMaint();
-
-    document.querySelectorAll(".tab-btn").forEach(btn=>{
-      btn.addEventListener("click",()=>{
-        document.querySelectorAll(".tab-btn").forEach(b=>b.classList.remove("active"));
-        document.querySelectorAll(".section").forEach(s=>s.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
-      });
-    });
-
-    const fMaterial=document.getElementById("fMaterial");
-    const fGas=document.getElementById("fGas");
-    const fCutType=document.getElementById("fCutType");
-    const fPowerW=document.getElementById("fPowerW");
-    const fThickness=document.getElementById("fThickness");
-    let editingModeId=null;
-    let activeModeMat="all", activeModeGas="all", activeModeType="all", activeModePower="all";
-
-    document.querySelectorAll("#modeMatChips .chip").forEach(chip=>{
-      chip.addEventListener("click",()=>{
-        document.querySelectorAll("#modeMatChips .chip").forEach(c=>c.classList.remove("active"));
-        chip.classList.add("active");activeModeMat=chip.dataset.mat;renderModes();
-      });
-    });
-    document.querySelectorAll("#modeGasChips .chip").forEach(chip=>{
-      chip.addEventListener("click",()=>{
-        document.querySelectorAll("#modeGasChips .chip").forEach(c=>c.classList.remove("active"));
-        chip.classList.add("active");activeModeGas=chip.dataset.gas;renderModes();
-      });
-    });
-    document.querySelectorAll("#modeTypeChips .chip").forEach(chip=>{
-      chip.addEventListener("click",()=>{
-        document.querySelectorAll("#modeTypeChips .chip").forEach(c=>c.classList.remove("active"));
-        chip.classList.add("active");activeModeType=chip.dataset.type;renderModes();
-      });
-    });
-    document.querySelectorAll("#modePowerChips .chip").forEach(chip=>{
-      chip.addEventListener("click",()=>{
-        document.querySelectorAll("#modePowerChips .chip").forEach(c=>c.classList.remove("active"));
-        chip.classList.add("active");activeModePower=chip.dataset.power;renderModes();
-      });
-    });
-
-    function updateGasOptions(){
-      const allowed=GAS_BY_MATERIAL[fMaterial.value]||["air"];
-      [...fGas.options].forEach(opt=>{
-        opt.hidden=!allowed.includes(opt.value);
-        opt.disabled=!allowed.includes(opt.value);
-      });
-      if(!allowed.includes(fGas.value))fGas.value="air";
-      updateThicknessOptions();applyPresets();
-    }
-    function updateThicknessOptions(){
-      const list=THICKNESS[fGas.value]||THICKNESS.air;
-      const current=Number(fThickness.value);
-      fThickness.innerHTML="";
-      list.forEach(t=>{
-        const opt=document.createElement("option");
-        opt.value=t;opt.textContent=t+" мм";
-        fThickness.appendChild(opt);
-      });
-      if(list.includes(current))fThickness.value=current;
-    }
-    function applyPresets(){
-      const small = fCutType.value==="small";
-      const setPh=(id,text)=>document.getElementById(id).placeholder=text;
-      if(small){
-        setPh("fSpeedMin","снижена под качество");
-        setPh("fSpeedMax","снижена под качество");
-        setPh("fPeakPower","снижена на 20–25% (качество)");
-        setPh("fActualPower","снижена (качество)");
-        setPh("fFocusOffset","-0.5…0 мм (узкий рез)");
-        setPh("fLaserOnDelay","50–100 мс");
-        setPh("fLaserOffDelay","50–100 мс");
-        setPh("fDutyCycle", fGas.value==="O2" ? "0.8% (O2)" : "12–15% (воздух/N2)");
-      }else{
-        setPh("fSpeedMin","средняя скорость, например 1950");
-        setPh("fSpeedMax","если одна скорость — то же значение");
-        setPh("fPeakPower","до 6000 Вт");
-        setPh("fActualPower","~5000 Вт");
-        setPh("fFocusOffset","0…±2.5 мм");
-        setPh("fLaserOnDelay","0–500 мс");
-        setPh("fLaserOffDelay","0–500 мс");
-        setPh("fDutyCycle", fGas.value==="O2" ? "0.8–0.9% (O2)" : "12–16% (воздух/N2)");
-      }
-    }
-    fMaterial.addEventListener("change",updateGasOptions);
-    fGas.addEventListener("change",()=>{updateThicknessOptions();applyPresets()});
-    fCutType.addEventListener("change",applyPresets);
-
-    function resetForm(){
-      editingModeId=null;
-      document.getElementById("formTitle").textContent="Добавить режим резки";
-      document.getElementById("saveModeBtn").textContent="Сохранить режим";
-      document.getElementById("cancelEditBtn").classList.add("hidden");
-      fMaterial.value="carbon";updateGasOptions();fGas.value="air";updateThicknessOptions();
-      fCutType.value="normal";fPowerW.value="6000";
-      ["fSpeedMin","fSpeedMax","fPressure","fNozzle","fHeight","fPeakPower","fActualPower","fDutyCycle","fFrequency","fBeamWidth","fFocusOffset","fLaserOnDelay","fLaserOffDelay","fNote"].forEach(id=>document.getElementById(id).value="");
-      document.getElementById("fLens").value="F200";applyPresets();
-    }
-    function fillForm(m){
-      editingModeId=m.id;
-      document.getElementById("formTitle").textContent="Редактировать режим резки";
-      document.getElementById("saveModeBtn").textContent="Обновить режим";
-      document.getElementById("cancelEditBtn").classList.remove("hidden");
-      fMaterial.value=m.material||"carbon";updateGasOptions();
-      fGas.value=m.gas||"air";updateThicknessOptions();
-      fCutType.value=m.cutType||"normal";
-      fPowerW.value=String(m.powerW||6000);
-      fThickness.value=m.thickness??THICKNESS[fGas.value][0];
-      const map={fSpeedMin:"speedMin",fSpeedMax:"speedMax",fPressure:"pressure",fNozzle:"nozzle",fHeight:"height",fPeakPower:"peakPower",fActualPower:"actualPower",fDutyCycle:"dutyCycle",fFrequency:"frequency",fBeamWidth:"beamWidth",fFocusOffset:"focusOffset",fLaserOnDelay:"laserOnDelay",fLaserOffDelay:"laserOffDelay",fNote:"note"};
-      Object.entries(map).forEach(([id,key])=>document.getElementById(id).value=m[key]??"");
-      document.getElementById("fLens").value="F200";
-      applyPresets();
-    }
-    document.getElementById("cancelEditBtn").addEventListener("click",resetForm);
-
-    document.getElementById("saveModeBtn").addEventListener("click",()=>{
-      const mode={
-        id:editingModeId||Date.now().toString(),
-        material:fMaterial.value,gas:fGas.value,thickness:Number(fThickness.value),lens:"F200",
-        cutType:fCutType.value, powerW:Number(fPowerW.value)||6000,
-        speedMin:document.getElementById("fSpeedMin").value,
-        speedMax:document.getElementById("fSpeedMax").value,
-        pressure:document.getElementById("fPressure").value,
-        nozzle:document.getElementById("fNozzle").value,
-        height:document.getElementById("fHeight").value,
-        peakPower:document.getElementById("fPeakPower").value,
-        actualPower:document.getElementById("fActualPower").value,
-        dutyCycle:document.getElementById("fDutyCycle").value,
-        frequency:document.getElementById("fFrequency").value,
-        beamWidth:document.getElementById("fBeamWidth").value,
-        focusOffset:document.getElementById("fFocusOffset").value,
-        laserOnDelay:document.getElementById("fLaserOnDelay").value,
-        laserOffDelay:document.getElementById("fLaserOffDelay").value,
-        note:document.getElementById("fNote").value,
-        createdAt:editingModeId?(modes.find(x=>x.id===editingModeId)?.createdAt||Date.now()):Date.now()
-      };
-      if(editingModeId)modes=modes.map(m=>m.id===editingModeId?mode:m);
-      else modes.unshift(mode);
-      saveJSON(LS_MODES,modes);resetForm();renderModes();
-    });
-
-    document.getElementById("loadBaseBtn").addEventListener("click",()=>{
-      const pw=Number(document.getElementById("basePowerW").value)||6000;
-      if(!confirm("Добавить базовые режимы для "+pw+" Вт? Существующие записи не изменятся."))return;
-      const existing=new Set(modes.map(m=>`${m.material}|${m.gas}|${m.thickness}|${m.cutType||"normal"}|${m.powerW||6000}`));
-      const base=generateBaseModes(pw).filter(m=>!existing.has(`${m.material}|${m.gas}|${m.thickness}|${m.cutType}|${m.powerW}`));
-      if(!base.length){alert("Все базовые комбинации для этой мощности уже есть.");return}
-      modes=modes.concat(base);
-      saveJSON(LS_MODES,modes);renderModes();
-    });
-
-    function renderQualityChecklist(){
-      const box=document.getElementById("qualityChecklist");
-      box.innerHTML=QUALITY_POINTS.map(p=>`
-        <label class="q-item">
-          <input type="checkbox" data-q-id="${p.id}" ${qualityState[p.id]?"checked":""} />
-          <span>${escapeHtml(p.text)}</span>
-        </label>`).join("");
-      box.querySelectorAll('input[type="checkbox"]').forEach(cb=>{
-        cb.addEventListener("change",()=>{
-          qualityState[cb.dataset.qId]=cb.checked;
-          saveJSON(LS_QUALITY,qualityState);
-        });
-      });
-    }
-    renderQualityChecklist();
-
-    function renderModes(){
-      const q=(document.getElementById("modeSearch").value||"").toLowerCase().trim();
-      const list=document.getElementById("modesList");
-      let filtered=modes.filter(m=>{
-        if(activeModeMat!=="all"&&m.material!==activeModeMat)return false;
-        if(activeModeGas!=="all"&&m.gas!==activeModeGas)return false;
-        if(activeModeType!=="all"&&(m.cutType||"normal")!==activeModeType)return false;
-        if(activeModePower!=="all"&&Number(m.powerW||6000)!==Number(activeModePower))return false;
-        const hay=[MATERIAL_LABELS[m.material],m.material,GAS_LABELS[m.gas],m.gas,m.thickness,m.note,CUTTYPE_LABELS[m.cutType],m.powerW].join(" ").toLowerCase();
-        return !q||hay.includes(q);
-      });
-      // Сортировка: наш станок (6000 Вт) первым, затем по мощности, материалу, газу, толщине
-      const matOrder={carbon:1,stainless:2,aluminum:3};
-      const gasOrder={air:1,O2:2,N2:3};
-      filtered.sort((a,b)=>{
-        const pa=Number(a.powerW||6000), pb=Number(b.powerW||6000);
-        const ra=pa===OUR_POWER?0:1, rb=pb===OUR_POWER?0:1;
-        if(ra!==rb)return ra-rb;
-        if(pa!==pb)return pb-pa;
-        if(matOrder[a.material]!==matOrder[b.material])return (matOrder[a.material]||9)-(matOrder[b.material]||9);
-        if(gasOrder[a.gas]!==gasOrder[b.gas])return (gasOrder[a.gas]||9)-(gasOrder[b.gas]||9);
-        return (a.thickness||0)-(b.thickness||0);
-      });
-      if(!filtered.length){list.innerHTML=`<div class="card"><div class="cause">Ничего не найдено. Сбросьте фильтры или загрузите базовые режимы.</div></div>`;return}
-      list.innerHTML=filtered.map(m=>{
-        const recommended=Number(m.powerW||6000)===OUR_POWER && (m.lens||"F200")==="F200";
-        const hasSpeed=m.speedMin||m.speedMax;
-        const speedStr=hasSpeed
-          ? (m.speedMin&&m.speedMax&&String(m.speedMin)!==String(m.speedMax)
-              ? `${m.speedMin}–${m.speedMax} мм/мин`
-              : `${m.speedMin||m.speedMax} мм/мин`)
-          : null;
-        const params=[
-          ["Скорость",speedStr],
-          ["Давление",m.pressure||null],
-          ["Сопло",m.nozzle||null],
-          ["Высота",m.height?m.height+" мм":null],
-          ["Мощность источника",m.powerW?m.powerW+" Вт":null],
-          ["Пиковая мощность",m.peakPower?m.peakPower+" Вт":null],
-          ["Фактическая мощность",m.actualPower?m.actualPower+" Вт":null],
-          ["Скважность",m.dutyCycle?m.dutyCycle+"%":null],
-          ["Частота",m.frequency?m.frequency+" Гц":null],
-          ["Ширина луча",m.beamWidth?m.beamWidth+" мм":null],
-          ["Смещение фокуса",m.focusOffset!==""&&m.focusOffset!=null?m.focusOffset+" мм":null],
-          ["Задержка вкл",m.laserOnDelay?m.laserOnDelay+" мс":null],
-          ["Задержка выкл",m.laserOffDelay?m.laserOffDelay+" мс":null]
-        ].filter(([,v])=>v);
-        return `<div class="card">
-          <div class="card-head">
-            <div class="badges">
-              <span class="badge badge-system">${MATERIAL_LABELS[m.material]||m.material}</span>
-              <span class="badge badge-period">${GAS_LABELS[m.gas]||m.gas}</span>
-              <span class="badge badge-info">${m.thickness} мм</span>
-              <span class="badge badge-warn">${m.lens||"F200"}</span>
-              <span class="badge badge-info">${m.powerW||6000} Вт</span>
-              ${m.cutType==="small"?`<span class="badge badge-small">малая деталь (Quality)</span>`:""}
-              ${recommended?`<span class="badge badge-rec">рекомендовано для вашего станка</span>`:""}
-              ${m.isBase?`<span class="badge badge-info">базовый</span>`:""}
-            </div>
-            <div class="row">
-              <button class="btn btn-secondary" onclick="editMode('${m.id}')">✎</button>
-              <button class="btn btn-danger" onclick="deleteMode('${m.id}')">✕</button>
-            </div>
-          </div>
-          ${m.note?`<div class="cause">${escapeHtml(m.note)}</div>`:""}
-          <div class="mode-params">${params.map(([k,v])=>`<div><span style="color:#6b7280">${k}:</span> ${escapeHtml(String(v))}</div>`).join("")}</div>
-        </div>`;
-      }).join("");
-    }
-    window.editMode=id=>{const m=modes.find(x=>x.id===id);if(m){fillForm(m);window.scrollTo({top:0,behavior:"smooth"})}};
-    window.deleteMode=id=>{if(!confirm("Удалить режим?"))return;modes=modes.filter(x=>x.id!==id);saveJSON(LS_MODES,modes);renderModes()};
-    document.getElementById("modeSearch").addEventListener("input",renderModes);
-
-    let activeErrSys="all";
-    document.querySelectorAll("#errorChips .chip").forEach(chip=>{
-      chip.addEventListener("click",()=>{
-        document.querySelectorAll("#errorChips .chip").forEach(c=>c.classList.remove("active"));
-        chip.classList.add("active");activeErrSys=chip.dataset.sys;renderErrors();
-      });
-    });
-    function severityBadge(s){
-      if(s.includes("Критично"))return `<span class="badge badge-crit">${escapeHtml(s)}</span>`;
-      if(s.includes("Предупреждение"))return `<span class="badge badge-warn">${escapeHtml(s)}</span>`;
-      return `<span class="badge badge-info">${escapeHtml(s)}</span>`;
-    }
-    function renderErrors(){
-      const q=(document.getElementById("errorSearch").value||"").toLowerCase().trim();
-      const list=document.getElementById("errorsList");
-      const filtered=errorsDB.filter(e=>{
-        if(activeErrSys!=="all"&&e.system!==activeErrSys)return false;
-        if(q){const hay=[e.code,e.title,e.cause,...(e.steps||[]),e.example].join(" ").toLowerCase();if(!hay.includes(q))return false}
-        return true;
-      });
-      list.innerHTML=filtered.map(e=>`<div class="card">
-        <div class="card-head">
-          <div class="badges"><span class="badge badge-system">${escapeHtml(e.system)}</span>${severityBadge(e.severity)}</div>
-          <div class="code">${escapeHtml(e.code)}</div>
-        </div>
-        <h3>${escapeHtml(e.title)}</h3>
-        <div class="cause"><strong>Причина (Cause):</strong> ${escapeHtml(e.cause)}</div>
-        <div class="steps-box"><strong>Что делать (Steps):</strong><ol>${(e.steps||[]).map(s=>`<li>${escapeHtml(s)}</li>`).join("")}</ol></div>
-        ${e.example?`<div class="example-box"><strong>Пример решения (Example):</strong> ${escapeHtml(e.example)}</div>`:""}
-      </div>`).join("")||`<div class="card"><div class="cause">Ничего не найдено.</div></div>`;
-    }
-    document.getElementById("errorSearch").addEventListener("input",renderErrors);
-
-    let activeMaintSys="all";
-    document.querySelectorAll("#maintChips .chip").forEach(chip=>{
-      chip.addEventListener("click",()=>{
-        document.querySelectorAll("#maintChips .chip").forEach(c=>c.classList.remove("active"));
-        chip.classList.add("active");activeMaintSys=chip.dataset.sys;renderMaint();
-      });
-    });
-
-    function renderMaint(){
-      const q=(document.getElementById("maintSearch").value||"").toLowerCase().trim();
-      const list=document.getElementById("maintList");
-      const filtered=maintenanceDB.filter(item=>{
-        if(activeMaintSys!=="all"&&item.system!==activeMaintSys)return false;
-        if(q){const hay=[item.system,item.model,item.title,item.periodicity,...(item.instructions||[]),...(item.checklist||[]).map(c=>c.text)].join(" ").toLowerCase();if(!hay.includes(q))return false}
-        return true;
-      });
-      list.innerHTML=filtered.map(item=>{
-        const itemKey=`${item.system}|${item.model}|${item.title}`;
-        const checks=maintState.checks[itemKey]||{};
-        const comments=maintState.comments[itemKey]||[];
-        return `<div class="card" data-item-key="${escapeHtml(itemKey)}">
-          <div class="card-head">
-            <div class="badges">
-              <span class="badge badge-system">${escapeHtml(item.system)}</span>
-              <span class="badge badge-period">${escapeHtml(item.periodicity)}${item.intervalHours?` (${item.intervalHours} ч)`:""}</span>
-            </div>
-            <div class="code">${escapeHtml(item.model)}</div>
-          </div>
-          <h3>${escapeHtml(item.title)}</h3>
-          <div class="cause"><strong>Инструкция (Instructions):</strong><ol style="margin:6px 0 0 18px;padding:0;">${item.instructions.map(ins=>`<li>${escapeHtml(ins)}</li>`).join("")}</ol></div>
-          <div style="margin-top:10px;">
-            <strong style="font-size:13px;color:#86efac;">Чек-лист (Checklist):</strong>
-            ${item.checklist.map(point=>{
-              const checked=!!checks[point.id];
-              const pointComments=maintState.comments[itemKey+"||"+point.id]||[];
-              return `<div class="checklist-item" data-item-key="${escapeHtml(itemKey)}" data-point-id="${escapeHtml(point.id)}">
-                <input type="checkbox" data-item-key="${escapeHtml(itemKey)}" data-point-id="${escapeHtml(point.id)}" ${checked?"checked":""} />
-                <div style="flex:1;">
-                  <div>${escapeHtml(point.text)} ${checked?`<span class="date">(${escapeHtml(checks[point.id]?.date||"")})</span>`:""}</div>
-                  <div class="row" style="margin-top:4px;">
-                    <input type="text" placeholder="Комментарий к пункту..." data-point-input style="font-size:12px;padding:6px 8px;" />
-                    <button class="btn btn-secondary" style="padding:6px 10px;font-size:12px;" onclick="addPointComment(this)">+</button>
-                  </div>
-                  ${pointComments.map(c=>`<div class="comment-item"><div>${escapeHtml(c.text)}</div><div class="date">${escapeHtml(c.date)}</div></div>`).join("")}
-                </div>
-              </div>`;
-            }).join("")}
-          </div>
-          <div style="margin-top:12px;">
-            <strong style="font-size:13px;">Комментарий к карточке (Comment):</strong>
-            <div class="row" style="margin-top:6px;">
-              <input type="text" placeholder="Добавить комментарий..." data-card-input />
-              <button class="btn btn-secondary" onclick="addCardComment(this)">Добавить</button>
-            </div>
-            <div class="comment-list">
-              ${comments.map(c=>`<div class="comment-item"><div>${escapeHtml(c.text)}</div><div class="date">${escapeHtml(c.date)}</div></div>`).join("")}
-            </div>
-          </div>
-          <div class="row" style="margin-top:10px;">
-            <button class="btn btn-secondary" onclick="resetMaintChecklist(this)">Сбросить чек-лист</button>
-          </div>
-        </div>`;
-      }).join("")||`<div class="card"><div class="cause">Ничего не найдено.</div></div>`;
-
-      list.querySelectorAll('input[type="checkbox"][data-item-key]').forEach(cb=>{
-        cb.addEventListener("change",()=>{
-          const itemKey=cb.dataset.itemKey,pointId=cb.dataset.pointId;
-          if(!maintState.checks[itemKey])maintState.checks[itemKey]={};
-          if(cb.checked){
-            maintState.checks[itemKey][pointId]={date:nowStr()};
-            maintState.history.push({itemKey,pointId,action:"checked",date:nowStr()});
-          }else delete maintState.checks[itemKey][pointId];
-          saveJSON(LS_MAINT,maintState);renderMaint();
-        });
-      });
-    }
-
-    window.addCardComment=btn=>{
-      const card=btn.closest(".card");
-      const itemKey=card.dataset.itemKey;
-      const input=card.querySelector("input[data-card-input]");
-      if(!input||!input.value.trim())return;
-      if(!maintState.comments[itemKey])maintState.comments[itemKey]=[];
-      maintState.comments[itemKey].push({text:input.value.trim(),date:nowStr()});
-      saveJSON(LS_MAINT,maintState);renderMaint();
-    };
-    window.addPointComment=btn=>{
-      const rowDiv=btn.closest(".checklist-item");
-      const itemKey=rowDiv.dataset.itemKey,pointId=rowDiv.dataset.pointId;
-      const input=rowDiv.querySelector("input[data-point-input]");
-      if(!input||!input.value.trim())return;
-      const key=itemKey+"||"+pointId;
-      if(!maintState.comments[key])maintState.comments[key]=[];
-      maintState.comments[key].push({text:input.value.trim(),date:nowStr()});
-      saveJSON(LS_MAINT,maintState);renderMaint();
-    };
-    window.resetMaintChecklist=btn=>{
-      const card=btn.closest(".card");
-      const itemKey=card.dataset.itemKey;
-      if(!confirm("Сбросить чек-лист?"))return;
-      if(maintState.checks[itemKey]){
-        maintState.history.push({itemKey,action:"reset",date:nowStr()});
-        delete maintState.checks[itemKey];
-      }
-      saveJSON(LS_MAINT,maintState);renderMaint();
-    };
-
-    document.getElementById("maintSearch").addEventListener("input",renderMaint);
-
-    updateGasOptions();resetForm();renderModes();renderErrors();renderMaint();
-    if("serviceWorker" in navigator){navigator.serviceWorker.register("./sw.js").catch(()=>{})}
-  </script>
-</body>
-</html>
+      {system:"Raycus",code:"Laser emission is not disabled",severity:"Предупреждение (Warning)",title:"Эмиссия не запрещена при запуске",cause:"При старте резки эмиссия не была снята с запрета (интерлок / кнопка LASER / ключ).",steps:["Нажать кнопку LASER на передней панели источника.","Проверить положение ключа/переключателя эмиссии.","Убедиться, что дверцы и защита закрыты.","Перезапустить цикл резки с ЧПУ (CypCut)."],example:"Нажали LASER на панели Raycus, повернули ключ, перезапустили цикл — резка пошла."},
+      {system:"Raycus",code:"LaserWaterflow Alarm",severity:"Критично (Critical)",title:"Авария по расходу воды",cause:"Расход воды ниже нормы: забит фильтр, воздушная пробка, неисправен датчик потока.",steps:["Остановить резку.","Проверить чиллер Hanli 6000 BCS100: уровень, насос, расход.","Промыть или заменить фильтр.","Удалить воздушную пробку из контура.","Проверить разъёмы и датчик потока."],example:"Слили воздух, промыли фильтр, долили воду — расход восстановился."},
+      {system:"Raycus",code:"Temperature Alarm",severity:"Критично (Critical)",title:"Авария по температуре",cause:"Температура лазера/чиллера выше нормы: датчик, контур охлаждения, забит радиатор.",steps:["Остановить резку, дать остыть.","Проверить питание +5 В на PIN17 DB25.","Проверить подключение чиллера и контур.","Очистить конденсатор/радиатор.","Перезапустить чиллер."],example:"Продули радиатор, промыли конденсатор, проверили +5 В — авария ушла."},
+      {system:"Raycus",code:"Power failure / Module alarm",severity:"Критично (Critical)",title:"Сбой питания / авария модуля",cause:"Провал питания, защита модуля, плохой контакт силовых цепей.",steps:["Отключить эмиссию и остановить резку.","Проверить силовые разъёмы и автоматы.","Проверить напряжение сети/стабилизатор.","Остыть 5–10 мин, перезапустить.","При повторении — сервис Raycus."],example:"Проверили автоматы и стабилизатор, перезапустили источник — ошибка ушла."},
+      {system:"Raycus",code:"High reflection alarm",severity:"Предупреждение (Warning)",title:"Высокий обратный отражённый луч",cause:"Сильно отражающий материал, загрязнённая оптика, неверный фокус/газ.",steps:["Остановить резку, проверить стекло/линзу.","Проверить материал/газ/толщину.","Проверить фокус (F200, focusOffset) и высоту сопла.","Снизить мощность или изменить режим.","Перезапустить резку."],example:"Протёрли стекло, скорректировали фокус +1 мм, снизили мощность — резка пошла."},
+      {system:"Hanli",code:"Flow alarm / Water flow error",severity:"Критично (Critical)",title:"Авария расхода воды чиллера",cause:"Насос не создаёт поток: воздух, забитый фильтр, закрытый кран, датчик.",steps:["Остановить резку.","Проверить краны и контур.","Промыть фильтр, удалить пробку.","Проверить насос и датчик потока.","Перезапустить чиллер."],example:"Прокачали контур, открыли кран — поток восстановился."},
+      {system:"Hanli",code:"Over temperature",severity:"Критично (Critical)",title:"Перегрев воды чиллера",cause:"Забит радиатор/конденсатор, вентилятор, высокая температура помещения.",steps:["Остановить резку, не выключая чиллер.","Очистить вентилятор и радиатор.","Проверить уставку температуры.","Проверить приток воздуха.","После остывания перезапустить."],example:"Почистили радиатор, включили обдув — температура вернулась к норме."},
+      {system:"Hanli",code:"Low water level",severity:"Предупреждение (Warning)",title:"Низкий уровень воды",cause:"Утечка, испарение или недостаточный объём воды.",steps:["Проверить уровень по метке.","Долить дистиллированную воду.","Осмотреть контур на утечки.","Перезапустить чиллер."],example:"Долили дистиллированную воду, проверили соединения — предупреждение снялось."},
+      {system:"Hanli",code:"Phase loss / Phase sequence fault",severity:"Критично (Critical)",title:"Обрыв / неправильная фазировка",cause:"Нет одной из фаз, перепутана последовательность, плохой контакт.",steps:["Отключить питание чиллера.","Проверить автоматы и клеммы.","Проверить фазы и чередование.","Включить и проверить запуск."],example:"Перепутаны A/C — поменяли два провода на клеммах, ошибка ушла."},
+      {system:"Hanli",code:"Compressor overload / High pressure",severity:"Критично (Critical)",title:"Перегрузка компрессора / высокое давление",cause:"Засорён конденсатор, вентилятор, перегрузка по току, реле давления.",steps:["Остановить чиллер.","Очистить конденсатор/радиатор.","Проверить вентилятор и реле давления.","Проверить ток компрессора.","Перезапустить; при повторении — сервис."],example:"Очистили конденсатор от пыли, проверили вентилятор — работал стабильно."},
+      {system:"RayTools",code:"Protective window / Lens temperature alarm",severity:"Предупреждение (Warning)",title:"Загрязнение/перегрев защитного стекла или линзы",cause:"Защитное стекло загрязнено/перегрето, загрязнена линза F200, нарушена продувка.",steps:["Остановить резку.","Осмотреть и заменить/протереть защитное стекло.","Проверить линзу F200.","Проверить продувку/газ в головку.","Установить стекло, центровка, тестовый рез."],example:"Заменили защитное стекло, продули головку — температура в норме."},
+      {system:"RayTools",code:"Gas pressure low / Assist gas alarm",severity:"Предупреждение (Warning)",title:"Низкое давление технологического газа",cause:"Недостаточное давление в линии, закрыт кран, утечка, неверно задано давление.",steps:["Проверить баллон/компрессор и редуктор.","Проверить краны и утечки.","Проверить давление в CypCut.","Проверить сопло и канал газа.","Повторить резку."],example:"Был прикрыт кран на редукторе — открыли, выставили 0.8 МПа, резка восстановилась."},
+      {system:"RayTools",code:"Focus limit / Auto-focus error",severity:"Критично (Critical)",title:"Ошибка автофокуса / выход за предел",cause:"Привод фокуса упёрся в предел, заклинил, потерял калибровку.",steps:["Остановить резку.","Проверить ход механизма фокуса.","Выполнить калибровку/сброс фокуса BM06K.","Проверить focusOffset (≈0…±2.5 мм).","П
