@@ -40,6 +40,7 @@
     .badge-info{background:#1e3a5f;color:#93c5fd}
     .badge-period{background:#2a2138;color:#d8b4fe}
     .badge-small{background:#1f3a2a;color:#86efac}
+    .badge-rec{background:#3b2a0f;color:#fbbf24}
     .code{font-size:12px;color:var(--muted)}
     h3{margin:4px 0 6px;font-size:17px}
     .cause{font-size:13px;color:var(--muted);margin:4px 0 10px}
@@ -145,13 +146,13 @@
               <option value="4500">4500 Вт</option>
               <option value="5000">5000 Вт</option>
               <option value="5500">5500 Вт</option>
-              <option value="6000" selected>6000 Вт</option>
+              <option value="6000" selected>6000 Вт — ваш станок</option>
             </select>
           </div>
           <div><label>Толщина, мм (Thickness)</label><select id="fThickness"></select></div>
           <div><label>Фокусная линза (Focus Lens)</label><input id="fLens" value="F200" readonly /></div>
-          <div><label>Скорость мин, мм/мин (Speed Min)</label><input id="fSpeedMin" type="number" placeholder="например, 1200" /></div>
-          <div><label>Скорость макс, мм/мин (Speed Max)</label><input id="fSpeedMax" type="number" placeholder="например, 1800" /></div>
+          <div><label>Скорость, мм/мин (Speed, mm/min)</label><input id="fSpeedMin" type="number" placeholder="например, 1950" /></div>
+          <div><label>Скорость макс, мм/мин (Speed Max)</label><input id="fSpeedMax" type="number" placeholder="например, 2200" /></div>
           <div><label>Давление газа (Gas Pressure)</label><input id="fPressure" placeholder="например, 0.8 МПа" /></div>
           <div><label>Сопло (Nozzle)</label><input id="fNozzle" placeholder="например, D1.2" /></div>
           <div><label>Высота реза, мм (Cut Height, mm)</label><input id="fHeight" type="number" step="0.1" placeholder="например, 1.0" /></div>
@@ -196,6 +197,16 @@
         <button class="chip active" data-type="all">Все типы</button>
         <button class="chip" data-type="normal">Обычная (Normal)</button>
         <button class="chip" data-type="small">Малая деталь (Quality)</button>
+      </div>
+      <div class="chips" id="modePowerChips">
+        <button class="chip active" data-power="all">Все мощности</button>
+        <button class="chip" data-power="3000">3000 Вт</button>
+        <button class="chip" data-power="3500">3500 Вт</button>
+        <button class="chip" data-power="4000">4000 Вт</button>
+        <button class="chip" data-power="4500">4500 Вт</button>
+        <button class="chip" data-power="5000">5000 Вт</button>
+        <button class="chip" data-power="5500">5500 Вт</button>
+        <button class="chip" data-power="6000">6000 Вт (наш станок)</button>
       </div>
 
       <div class="row" style="margin-bottom:12px; align-items:center;">
@@ -261,6 +272,7 @@
     const GAS_LABELS={air:"Воздух (Air)",O2:"Кислород (O2)",N2:"Азот (N2)"};
     const CUTTYPE_LABELS={normal:"Обычная (Normal)",small:"Малая деталь (Quality)"};
     const SMALL_MAX_THICKNESS = 3;
+    const OUR_POWER = 6000;
 
     const clamp = (v,min,max) => Math.max(min, Math.min(max, v));
 
@@ -300,6 +312,7 @@
       }
     };
 
+    // Возвращает [min, max] в м/мин
     function getTechSpeed(material, gas, thickness, powerW) {
       const matData = TECH_DATA[material];
       if (!matData) return null;
@@ -327,6 +340,13 @@
         }
       }
       return null;
+    }
+
+    // Средняя скорость из диапазона, в мм/мин (м/мин × 1000)
+    function getTechAvgMmMin(material, gas, thickness, powerW) {
+      const t = getTechSpeed(material, gas, thickness, powerW);
+      if (!t) return null;
+      return Math.round(((t[0]+t[1])/2) * 1000);
     }
 
     function makePreset(material, gas, thickness, id, cutType, powerW) {
@@ -364,20 +384,33 @@
         focusOffset = thickness <= 1 ? "-0.5" : thickness <= 3 ? "0" : "1.0";
         dutyCycle = "15";
       }
-      const tech = getTechSpeed(material, gas, thickness, powerW);
-      if (tech) { speedMin = Math.round(tech[0]); speedMax = Math.round(tech[1]); }
+      // Средняя скорость из таблиц (мм/мин) вместо диапазона
+      const techAvg = getTechAvgMmMin(material, gas, thickness, powerW);
+      if (techAvg) { speedMin = techAvg; speedMax = techAvg; }
       if (powerW && power > powerW) power = powerW;
-      let note = "Базовый шаблон — проверьте на станке";
+
       let laserOnDelay = "100", laserOffDelay = "100";
       if (cutType === "small") {
         power = Math.round(power * 0.78);
-        speedMin = Math.round(speedMin * 0.55);
-        speedMax = Math.round(speedMax * 0.65);
+        const sp = speedMin || speedMax;
+        const reduced = Math.max(150, Math.round(sp * 0.6));
+        speedMin = reduced; speedMax = reduced;
         focusOffset = thickness <= 1 ? "-0.5" : "0";
         laserOnDelay = "50"; laserOffDelay = "50";
         dutyCycle = gas === "O2" ? "0.8" : "12";
-        note = "Шаблон для малых деталей (качество) — проверьте на станке";
       }
+
+      let note;
+      if (cutType === "small") {
+        note = powerW === OUR_POWER
+          ? "Рекомендовано: малая деталь (качество), 6 кВт · BM06K · F200 — проверьте тестовым резом"
+          : "Шаблон для малых деталей (качество) — проверьте на станке";
+      } else {
+        note = powerW === OUR_POWER
+          ? "Рекомендовано для вашего станка (6 кВт · BM06K · F200). Средние значения — проверьте тестовым резом"
+          : "Базовый шаблон — проверьте на станке";
+      }
+
       return {
         id: "base-" + material + "-" + gas + "-" + thickness + "-" + cutType + "-" + powerW + "-" + id,
         material, gas, thickness, lens: "F200", cutType: cutType || "normal",
@@ -466,11 +499,24 @@
       out.thickness=Number(out.thickness)||1;
       if(!["normal","small"].includes(out.cutType))out.cutType="normal";
       out.powerW=Number(out.powerW)||6000;
+      // Базовые шаблоны пересоздаём с новыми средними скоростями и пометками
+      if(out.isBase){
+        try{
+          const fresh=makePreset(out.material,out.gas,out.thickness,out.createdAt||Date.now(),out.cutType,out.powerW);
+          fresh.id=out.id;
+          fresh.createdAt=out.createdAt||fresh.createdAt;
+          return fresh;
+        }catch(e){}
+      }
+      // Пользовательские: исправляем возможную путаницу м/мин → мм/мин
+      const fixSpeed=v=>{const n=Number(v);if(!isFinite(n)||n<=0)return v;return n<100?Math.round(n*1000):n;};
+      out.speedMin=fixSpeed(out.speedMin);
+      out.speedMax=fixSpeed(out.speedMax);
       return out;
     }
 
     let modes=loadJSON(LS_MODES,[]).map(normalizeMode);
-    if(!modes.length){ modes=generateBaseModes(6000); saveJSON(LS_MODES,modes); }
+    if(!modes.length){ modes=generateBaseModes(OUR_POWER); saveJSON(LS_MODES,modes); }
     let maintState=loadJSON(LS_MAINT,{checks:{},comments:{},history:[]});
     let qualityState=loadJSON(LS_QUALITY,{});
 
@@ -519,7 +565,7 @@
     const fPowerW=document.getElementById("fPowerW");
     const fThickness=document.getElementById("fThickness");
     let editingModeId=null;
-    let activeModeMat="all", activeModeGas="all", activeModeType="all";
+    let activeModeMat="all", activeModeGas="all", activeModeType="all", activeModePower="all";
 
     document.querySelectorAll("#modeMatChips .chip").forEach(chip=>{
       chip.addEventListener("click",()=>{
@@ -537,6 +583,12 @@
       chip.addEventListener("click",()=>{
         document.querySelectorAll("#modeTypeChips .chip").forEach(c=>c.classList.remove("active"));
         chip.classList.add("active");activeModeType=chip.dataset.type;renderModes();
+      });
+    });
+    document.querySelectorAll("#modePowerChips .chip").forEach(chip=>{
+      chip.addEventListener("click",()=>{
+        document.querySelectorAll("#modePowerChips .chip").forEach(c=>c.classList.remove("active"));
+        chip.classList.add("active");activeModePower=chip.dataset.power;renderModes();
       });
     });
 
@@ -564,8 +616,8 @@
       const small = fCutType.value==="small";
       const setPh=(id,text)=>document.getElementById(id).placeholder=text;
       if(small){
-        setPh("fSpeedMin","подбирается под качество (ниже)");
-        setPh("fSpeedMax","подбирается под качество (ниже)");
+        setPh("fSpeedMin","снижена под качество");
+        setPh("fSpeedMax","снижена под качество");
         setPh("fPeakPower","снижена на 20–25% (качество)");
         setPh("fActualPower","снижена (качество)");
         setPh("fFocusOffset","-0.5…0 мм (узкий рез)");
@@ -573,8 +625,8 @@
         setPh("fLaserOffDelay","50–100 мс");
         setPh("fDutyCycle", fGas.value==="O2" ? "0.8% (O2)" : "12–15% (воздух/N2)");
       }else{
-        setPh("fSpeedMin","например, 1200");
-        setPh("fSpeedMax","например, 1800");
+        setPh("fSpeedMin","средняя скорость, например 1950");
+        setPh("fSpeedMax","если одна скорость — то же значение");
         setPh("fPeakPower","до 6000 Вт");
         setPh("fActualPower","~5000 Вт");
         setPh("fFocusOffset","0…±2.5 мм");
@@ -669,17 +721,37 @@
     function renderModes(){
       const q=(document.getElementById("modeSearch").value||"").toLowerCase().trim();
       const list=document.getElementById("modesList");
-      const filtered=modes.filter(m=>{
+      let filtered=modes.filter(m=>{
         if(activeModeMat!=="all"&&m.material!==activeModeMat)return false;
         if(activeModeGas!=="all"&&m.gas!==activeModeGas)return false;
         if(activeModeType!=="all"&&(m.cutType||"normal")!==activeModeType)return false;
+        if(activeModePower!=="all"&&Number(m.powerW||6000)!==Number(activeModePower))return false;
         const hay=[MATERIAL_LABELS[m.material],m.material,GAS_LABELS[m.gas],m.gas,m.thickness,m.note,CUTTYPE_LABELS[m.cutType],m.powerW].join(" ").toLowerCase();
         return !q||hay.includes(q);
       });
+      // Сортировка: наш станок (6000 Вт) первым, затем по мощности, материалу, газу, толщине
+      const matOrder={carbon:1,stainless:2,aluminum:3};
+      const gasOrder={air:1,O2:2,N2:3};
+      filtered.sort((a,b)=>{
+        const pa=Number(a.powerW||6000), pb=Number(b.powerW||6000);
+        const ra=pa===OUR_POWER?0:1, rb=pb===OUR_POWER?0:1;
+        if(ra!==rb)return ra-rb;
+        if(pa!==pb)return pb-pa;
+        if(matOrder[a.material]!==matOrder[b.material])return (matOrder[a.material]||9)-(matOrder[b.material]||9);
+        if(gasOrder[a.gas]!==gasOrder[b.gas])return (gasOrder[a.gas]||9)-(gasOrder[b.gas]||9);
+        return (a.thickness||0)-(b.thickness||0);
+      });
       if(!filtered.length){list.innerHTML=`<div class="card"><div class="cause">Ничего не найдено. Сбросьте фильтры или загрузите базовые режимы.</div></div>`;return}
       list.innerHTML=filtered.map(m=>{
+        const recommended=Number(m.powerW||6000)===OUR_POWER && (m.lens||"F200")==="F200";
+        const hasSpeed=m.speedMin||m.speedMax;
+        const speedStr=hasSpeed
+          ? (m.speedMin&&m.speedMax&&String(m.speedMin)!==String(m.speedMax)
+              ? `${m.speedMin}–${m.speedMax} мм/мин`
+              : `${m.speedMin||m.speedMax} мм/мин`)
+          : null;
         const params=[
-          ["Скорость",m.speedMin||m.speedMax?`${m.speedMin||"?"}–${m.speedMax||"?"} мм/мин`:null],
+          ["Скорость",speedStr],
           ["Давление",m.pressure||null],
           ["Сопло",m.nozzle||null],
           ["Высота",m.height?m.height+" мм":null],
@@ -702,6 +774,7 @@
               <span class="badge badge-warn">${m.lens||"F200"}</span>
               <span class="badge badge-info">${m.powerW||6000} Вт</span>
               ${m.cutType==="small"?`<span class="badge badge-small">малая деталь (Quality)</span>`:""}
+              ${recommended?`<span class="badge badge-rec">рекомендовано для вашего станка</span>`:""}
               ${m.isBase?`<span class="badge badge-info">базовый</span>`:""}
             </div>
             <div class="row">
